@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trợ Lý Gia Đình &amp; Bảo Mật Cá Nhân (Local-First)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <span class="badge">Khung Mô Tả Dự Án • Local-First</span>
+        <h1>Trợ Lý Gia Đình &amp; Bảo Mật Cá Nhân</h1>
+        <p class="subtitle">
+          Giao diện minh họa tổng thể trên GitHub — định hướng phát triển cùng <strong>Python + SQLite cục bộ</strong>, không gửi dữ liệu ra máy chủ ngoài.
+        </p>
+      </div>
+      <div class="status-box" aria-live="polite">
+        <span class="dot"></span>
+        <span>Chế độ hiện tại: <strong>Khung HTML/CSS/JS (Dữ liệu mô phỏng)</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="subnav" aria-label="Điều hướng phân hệ">
+    <div class="container nav-list">
+      <button type="button" class="nav-btn active" data-target="tong-quan">Tổng quan kiến trúc</button>
+      <button type="button" class="nav-btn" data-target="viec-gia-dinh">Việc gia đình</button>
+      <button type="button" class="nav-btn" data-target="chi-tieu">Chi tiêu &amp; Thực đơn</button>
+      <button type="button" class="nav-btn" data-target="suc-khoe">Sức khỏe &amp; Khẩn cấp</button>
+      <button type="button" class="nav-btn" data-target="bao-mat">Bảo mật cá nhân (Local SQL)</button>
+    </div>
+  </nav>
+
+  <main class="container main-content">
+    <section id="tong-quan" class="panel active">
+      <div class="grid-3">
+        <article class="card">
+          <h3>1. Lưu trữ 100% Local</h3>
+          <p>Dữ liệu gia đình và nhật ký bảo mật chỉ nằm trong cơ sở dữ liệu <code>SQLite</code> trên máy cá nhân, không đồng bộ ra server ngoài.</p>
+        </article>
+        <article class="card">
+          <h3>2. Nhẹ nhàng cho phần cứng</h3>
+          <p>Không chạy dịch vụ nền cồng kềnh. Kết hợp <code>HTML/CSS/JS</code> nhẹ với <code>Python</code> và <code>SQLite</code> tối ưu RAM/CPU.</p>
+        </article>
+        <article class="card">
+          <h3>3. Dễ bảo trì &amp; nâng cấp</h3>
+          <p>Tách rõ 4 phân hệ độc lập tương đối và tài liệu luồng <code>docs/roadmap.md</code> trước khi triển khai mã nguồn <code>src/</code>.</p>
+        </article>
+      </div>
+
+      <article class="card flow-card">
+        <h3>Luồng vận hành mục tiêu (Giai đoạn tích hợp <code>src/</code>)</h3>
+        <p class="flow-diagram">
+          Giao diện (HTML + CSS + JS) <span>-&gt;</span> Tầng xử lý cục bộ (Python) <span>-&gt;</span> Kiểm tra / Mã hóa <span>-&gt;</span> Lưu trữ (SQLite .db)
+        </p>
+        <p class="hint">
+          Xem chi tiết từng luồng thêm/sửa/xóa, xác thực, mã hóa/giải mã và tương tác tệp tại <code>docs/roadmap.md</code>.
+        </p>
+      </article>
+    </section>
+
+    <section id="viec-gia-dinh" class="panel">
+      <div class="section-head">
+        <div>
+          <h2>Phân hệ 1: Điều phối việc gia đình</h2>
+          <p>Thử nghiệm luồng thêm, đánh dấu hoàn thành và xóa đầu việc mô phỏng trên giao diện.</p>
+        </div>
+        <span class="pill">Bảng dự kiến: <code>family_tasks</code></span>
+      </div>
+
+      <form id="task-form" class="card form-grid">
+        <input type="text" id="task-title" placeholder="Tên công việc (VD: Đóng tiền điện, dọn bếp)" required>
+        <input type="text" id="task-owner" placeholder="Người phụ trách (VD: Hoàng, Mẹ)" required>
+        <select id="task-priority">
+          <option value="Thấp">Ưu tiên: Thấp</option>
+          <option value="Trung bình" selected>Ưu tiên: Trung bình</option>
+          <option value="Cao">Ưu tiên: Cao</option>
+        </select>
+        <button type="submit" class="btn-primary">+ Thêm đầu việc</button>
+      </form>
+
+      <div class="card table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Công việc</th>
+              <th>Phụ trách</th>
+              <th>Ưu tiên</th>
+              <th>Trạng thái</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="task-list"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="chi-tieu" class="panel">
+      <div class="section-head">
+        <div>
+          <h2>Phân hệ 2: Chi tiêu, ngân sách &amp; thực đơn</h2>
+          <p>Ghi nhận thu/chi sinh hoạt cơ bản và gợi ý nhanh thực đơn gia đình.</p>
+        </div>
+        <span class="pill">Bảng dự kiến: <code>family_finance</code></span>
+      </div>
+
+      <form id="finance-form" class="card form-grid">
+        <select id="finance-type">
+          <option value="chi">Khoản chi</option>
+          <option value="thu">Khoản thu / Quỹ chung</option>
+        </select>
+        <input type="number" id="finance-amount" placeholder="Số tiền (VNĐ)" min="1000" step="1000" required>
+        <input type="text" id="finance-note" placeholder="Nội dung (VD: Đi chợ sáng, hóa đơn nước)" required>
+        <button type="submit" class="btn-primary">+ Ghi nhận</button>
+      </form>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Tổng hợp mô phỏng</h3>
+          <p id="finance-summary" class="summary-text">Đang tính toán...</p>
+          <ul id="finance-list" class="clean-list"></ul>
+        </div>
+        <div class="card">
+          <h3>Gợi ý thực đơn &amp; đi chợ nhanh</h3>
+          <p id="menu-suggestion" class="menu-box">Bấm nút bên dưới để chọn ngẫu nhiên một gợi ý bữa cơm gia đình.</p>
+          <button type="button" id="random-menu-btn" class="btn-secondary">Gợi ý thực đơn khác</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="suc-khoe" class="panel">
+      <div class="section-head">
+        <div>
+          <h2>Phân hệ 3: Sổ tay sức khỏe &amp; liên hệ khẩn cấp</h2>
+          <p>Thông tin tra cứu nhanh cho các thành viên, lưu trữ nội bộ để dùng cả khi mất mạng.</p>
+        </div>
+        <span class="pill">Bảng dự kiến: <code>health_emergency</code></span>
+      </div>
+
+      <div class="grid-2">
+        <article class="card">
+          <h3>Danh bạ khẩn cấp cố định</h3>
+          <ul class="clean-list">
+            <li><strong>Cấp cứu y tế:</strong> 115</li>
+            <li><strong>Cảnh sát / An ninh:</strong> 113</li>
+            <li><strong>Cứu hỏa / Cứu nạn:</strong> 114</li>
+            <li><strong>Bác sĩ / Người thân liên hệ gấp:</strong> Cấu hình trong SQLite local</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Ghi chú sức khỏe &amp; thuốc định kỳ</h3>
+          <ul class="clean-list">
+            <li><strong>Lịch nhắc uống thuốc:</strong> Phân tách theo thành viên và khung giờ.</li>
+            <li><strong>Lưu ý dị ứng / tiền sử:</strong> Hiển thị rõ ràng khi cần tra cứu nhanh.</li>
+            <li><strong>Tệp đính kèm cục bộ:</strong> Chỉ lưu đường dẫn file trên ổ đĩa nội bộ.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="bao-mat" class="panel">
+      <div class="section-head">
+        <div>
+          <h2>Phân hệ 4: Trợ lý bảo mật cá nhân (Local SQL)</h2>
+          <p>Mô phỏng cơ chế xác thực cục bộ và mã hóa trước khi ghi vào SQLite.</p>
+        </div>
+        <span class="pill">Bảng dự kiến: <code>security_vault</code></span>
+      </div>
+
+      <div class="card lock-card">
+        <div>
+          <h3>Trạng thái phiên bảo mật cục bộ: <span id="vault-status" class="status-locked">ĐANG KHÓA</span></h3>
+          <p class="hint">Mô phỏng luồng: Nhập mã khóa phiên -&gt; Python xác thực -&gt; Cho phép mã hóa/giải mã dữ liệu nhạy cảm.</p>
+        </div>
+        <div class="lock-actions">
+          <input type="password" id="vault-pin" placeholder="Nhập mã PIN mô phỏng (VD: 1234)">
+          <button type="button" id="toggle-vault-btn" class="btn-primary">Mở khóa phiên</button>
+        </div>
+      </div>
+
+      <div id="vault-content" class="card hidden">
+        <h3>Nhật ký kiểm tra &amp; ghi chú bảo mật nội bộ</h3>
+        <form id="security-form" class="form-grid">
+          <input type="text" id="sec-title" placeholder="Hạng mục kiểm tra / Ghi chú bảo mật" required>
+          <select id="sec-level">
+            <option value="An toàn">Trạng thái: An toàn</option>
+            <option value="Cần theo dõi">Trạng thái: Cần theo dõi</option>
+            <option value="Ưu tiên xử lý">Trạng thái: Ưu tiên xử lý</option>
+          </select>
+          <button type="submit" class="btn-primary">Mã hóa &amp; Lưu mẫu</button>
+        </form>
+        <ul id="security-list" class="clean-list"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Khung giao diện mô tả dự án <strong>Trợ Lý Gia Đình &amp; Bảo Mật Cá Nhân</strong> • Tài liệu luồng chi tiết tại <code>docs/roadmap.md</code>.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
