@@ -1,0 +1,22 @@
+# Cơ sở dữ liệu SQLite & tệp sao lưu cục bộ
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+backups/
+
+# Dữ liệu cá nhân / gia đình / khóa bí mật
+*.env
+*.key
+*.pem
+data/
+
+# Môi trường & tệp tạm của Python / hệ điều hành
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.DS_Store
+Thumbs.db
