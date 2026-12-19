@@ -6,8 +6,11 @@ import secrets
 from datetime import datetime
 from typing import Any, Optional
 
-from db import get_connection, init_db
-
+# from db import get_connection, init_db
+try:
+    from .db import get_connection, init_db
+except ImportError:
+    from db import get_connection, init_db
 
 def _now_iso() -> str:
     return datetime.now().isoformat(timespec="seconds")
