@@ -73,9 +73,19 @@ tro-ly-gia-dinh/
 ├── style.css           # Định dạng giao diện khung mô tả, bố cục và trạng thái hiển thị
 ├── app.js              # Tương tác giao diện mẫu (chuyển phân hệ, mô phỏng thao tác trên khung)
 ├── README.md           # Tài liệu tổng quan, tầm nhìn, kiến trúc, cấu trúc và lộ trình dự án
-└── docs/
-    └── roadmap.md      # Tài liệu chi tiết các luồng xử lý (vẽ bằng "->"), CRUD, mã hóa/giải mã và tệp
+├── .gitignore          # Loại trừ dữ liệu cục bộ, bản sao lưu và tệp xuất
+├── docs/
+│   ├── roadmap.md      # Tài liệu chi tiết các luồng xử lý (vẽ bằng "->"), CRUD, mã hóa/giải mã và tệp
+│   └── schema.md       # Thiết kế bảng SQLite cục bộ
+└── src/
+    ├── db.py               # Kết nối và khởi tạo SQLite cục bộ
+    ├── crud_family.py      # CRUD việc gia đình và thu/chi
+    ├── security_vault.py   # PBKDF2, mã hóa/giải mã kèm HMAC cho vault
+    ├── file_io.py          # Sao lưu SQLite, xuất JSON và SHA-256
+    ├── health_emergency.py # CRUD sổ tay sức khỏe & liên hệ khẩn cấp
+    └── cli.py              # Giao diện dòng lệnh cục bộ (offline)
 ```
+
 <div align="center">   <sub>— SOURCE CODE ORGANIZATION —</sub> </div>
 <br>
 
@@ -88,10 +98,22 @@ Thay vì chỉ đọc mô tả bằng chữ, bộ khung ```HTML + CSS + JS``` gi
 
 ## Lộ trình nâng cấp
 [x] Bước hiện tại, khung mô tả & tài liệu nền: Hoàn thiện khung`HTML + CSS + JS` mô tả tổng thể và tài liệu `README.md`.
+[x] Tiếp theo, tài liệu luồng xử lý (`docs/roadmap.md`): Trình bày chi tiết các luồng bằng ký hiệu `->` (giao diện, thêm/sửa/xóa/xác thực/mã hóa/giải mã/tương tác tệp).
+[x] Giai đoạn sau, bổ sung `.gitignore` & `các tệp mở rộng`: Thêm quy tắc loại trừ tệp cục bộ/nhạy cảm và mở rộng theo từng bước.
+[x] Giai đoạn phát triển `src/` (`Python + SQLite local`): Dựng tầng xử lý cục bộ, cơ sở dữ liệu SQLite và hoàn thiện đầy đủ chức năng trợ lý gia đình & trợ lý bảo mật cá nhân chạy local.
 
-[ ] Tiếp theo, tài liệu luồng xử lý (`docs/roadmap.md`): Trình bày chi tiết các luồng bằng ký hiệu `->` (giao diện, thêm/sửa/xóa/xác thực/mã hóa/giải mã/tương tác tệp).
+## Local CLI (`src/cli.py`)
 
-[ ] Giai đoạn sau, bổ sung `.gitignore` & `các tệp mở rộng`: Thêm quy tắc loại trừ tệp cục bộ/nhạy cảm và mở rộng theo từng bước.
+Chạy trực tiếp tại thư mục gốc dự án (offline, không cần server ngoài):
 
-[ ] Giai đoạn phát triển `src/` (`Python + SQLite local`): Dựng tầng xử lý cục bộ, cơ sở dữ liệu SQLite và hoàn thiện đầy đủ chức năng trợ lý gia đình & trợ lý bảo mật cá nhân chạy local.
-
+```bash
+python -m src.cli init-db
+python -m src.cli task-add --title "Dọn nhà cuối tuần" --owner "Hoàng" --priority "Cao"
+python -m src.cli finance-add --type chi --amount 120000 --note "Đi chợ"
+python -m src.cli health-add --category emergency --title "Bác sĩ gia đình" --detail "0900000000"
+python -m src.cli vault-add --title "Ghi chú PIN" --level "Ưu tiên" --secret "noi-dung-bi-mat" --pin "1234"
+python -m src.cli vault-read --id 1 --pin "1234"
+python -m src.cli backup
+python -m src.cli export-json --prefix "family_export"
+```
+Lưu ý: data/, backups/, exports/ và __pycache__/ được loại trừ qua .gitignore, không đẩy dữ liệu cá nhân hay bản mã lên GitHub.
