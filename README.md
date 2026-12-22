@@ -117,3 +117,9 @@ python -m src.cli backup
 python -m src.cli export-json --prefix "family_export"
 ```
 Lưu ý: data/, backups/, exports/ và __pycache__/ được loại trừ qua .gitignore, không đẩy dữ liệu cá nhân hay bản mã lên GitHub.
+
+## Architecture v1.0 & Verification
+
+- **Local API (127.0.0.1 only):** `python -m src.local_api`
+- **Unit tests:** `python -m unittest discover -s tests -v`
+- **Lifecycle & integrity CLI:** `vault-rotate-pin`, `vault-delete`, `verify-backup`
