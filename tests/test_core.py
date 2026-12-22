@@ -8,6 +8,27 @@ from src import crud_family, db, file_io, health_emergency, security_vault
 
 
 class CoreLocalAssistantTests(unittest.TestCase):
+    def test_vault_rotate_pin_and_delete(self) -> None:
+        eid = security_vault.add_security_entry("PIN cổng", "Ưu tiên", "2468", "1234")
+        self.assertTrue(security_vault.rotate_entry_pin(eid, "1234", "5678"))
+        with self.assertRaises(ValueError):
+            security_vault.read_decrypted_entry(eid, "1234")
+        entry = security_vault.read_decrypted_entry(eid, "5678")
+        self.assertIsNotNone(entry)
+        self.assertEqual(entry["secret_note"], "2468")
+        self.assertTrue(security_vault.delete_security_entry(eid, "5678"))
+
+    def test_backup_sha256_detects_single_byte_tamper(self) -> None:
+        backup_info = file_io.backup_sqlite_db()
+        backup_path = Path(backup_info["backup_path"])
+        sha = backup_info["sha256"]
+        self.assertTrue(file_io.verify_backup_sha256(backup_path, sha))
+
+        raw = bytearray(backup_path.read_bytes())
+        raw[-1] ^= 0xFF
+        backup_path.write_bytes(bytes(raw))
+        self.assertFalse(file_io.verify_backup_sha256(backup_path, sha))
+        
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
         self.tmp_path = Path(self._tmp.name)
