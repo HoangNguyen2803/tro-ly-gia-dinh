@@ -8,10 +8,11 @@ import hmac
 
 # from db import BASE_DIR, DB_PATH, init_db
 try:
-    from .db import BASE_DIR, DB_PATH, init_db
+    from . import db
 except ImportError:
-    from db import BASE_DIR, DB_PATH, init_db
+    import db
 
+BASE_DIR = db.BASE_DIR
 BACKUP_DIR = BASE_DIR / "backups"
 EXPORT_DIR = BASE_DIR / "exports"
 
@@ -23,23 +24,22 @@ def sha256_file(file_path: Path) -> str:
             digest.update(chunk)
     return digest.hexdigest()
 
-
 def backup_sqlite_db() -> dict[str, str]:
     """Sao lưu tệp SQLite cục bộ sang thư mục backups/ kèm mã SHA-256."""
-    init_db()
-    if not DB_PATH.exists():
-        raise FileNotFoundError(f"Không tìm thấy cơ sở dữ liệu tại: {DB_PATH}")
+    db.init_db()
+    db_path = db.DB_PATH
+    if not db_path.exists():
+        raise FileNotFoundError(f"Không tìm thấy cơ sở dữ liệu tại: {db_path}")
 
     BACKUP_DIR.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     dest = BACKUP_DIR / f"assistant_{stamp}.db"
-    shutil.copy2(DB_PATH, dest)
+    shutil.copy2(db_path, dest)
 
     return {
         "backup_path": str(dest),
         "sha256": sha256_file(dest),
     }
-
 
 def export_non_sensitive_json(payload: dict[str, Any], filename_prefix: str = "family_export") -> dict[str, str]:
     """Xuất dữ liệu gia đình không nhạy cảm ra JSON cục bộ (không xuất plaintext vault)."""
