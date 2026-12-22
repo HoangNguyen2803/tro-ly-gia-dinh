@@ -153,9 +153,65 @@ def read_decrypted_entry(entry_id: int, pin: str) -> Optional[dict[str, Any]]:
         }
 
 
-def delete_security_entry(entry_id: int) -> bool:
-    """Xóa một bản ghi trong security_vault theo id."""
+# def delete_security_entry(entry_id: int) -> bool:
+#     """Xóa một bản ghi trong security_vault theo id."""
+#     init_db()
+#     with get_connection() as conn:
+#         cur = conn.execute("DELETE FROM security_vault WHERE id = ?", (entry_id,))
+#         return cur.rowcount > 0
+
+def delete_security_entry(entry_id: int, pin: str) -> bool:
+    """Xác thực PIN đúng trước khi xóa bản ghi vault."""
+    entry = read_decrypted_entry(entry_id, pin)
+
+    if entry is None:
+        return False
+
     init_db()
+
     with get_connection() as conn:
-        cur = conn.execute("DELETE FROM security_vault WHERE id = ?", (entry_id,))
+        cur = conn.execute(
+            "DELETE FROM security_vault WHERE id = ?",
+            (entry_id,)
+        )
+
+        return cur.rowcount > 0
+
+def rotate_entry_pin(
+    entry_id: int,
+    old_pin: str,
+    new_pin: str
+) -> bool:
+    """Giải mã trong bộ nhớ bằng old_pin rồi mã hóa lại bằng PIN mới."""
+
+    if not new_pin or len(new_pin.strip()) < 4:
+        raise ValueError("PIN mới phải có ít nhất 4 ký tự.")
+
+    if hmac.compare_digest(old_pin, new_pin):
+        raise ValueError("PIN mới phải khác PIN hiện tại.")
+
+    entry = read_decrypted_entry(entry_id, old_pin)
+
+    if entry is None:
+        return False
+
+    plaintext = entry["secret_note"]
+
+    # Mã hóa lại bằng hàm mã hóa hiện có.
+    encrypted_payload = encrypt_secret(plaintext, new_pin)
+
+    now = _now_iso()
+
+    init_db()
+
+    with get_connection() as conn:
+        cur = conn.execute(
+            """
+            UPDATE security_vault
+            SET encrypted_payload = ?, updated_at = ?
+            WHERE id = ?
+            """,
+            (encrypted_payload, now, entry_id)
+        )
+
         return cur.rowcount > 0

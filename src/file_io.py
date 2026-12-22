@@ -4,6 +4,7 @@ import shutil
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+import hmac
 
 # from db import BASE_DIR, DB_PATH, init_db
 try:
@@ -13,7 +14,6 @@ except ImportError:
 
 BACKUP_DIR = BASE_DIR / "backups"
 EXPORT_DIR = BASE_DIR / "exports"
-
 
 def sha256_file(file_path: Path) -> str:
     """Tính mã băm SHA-256 của tệp để kiểm tra toàn vẹn."""
@@ -75,3 +75,18 @@ def read_json_file(file_path: Path, max_bytes: int = 5 * 1024 * 1024) -> dict[st
     if not isinstance(parsed, dict):
         raise ValueError("Cấu trúc JSON không hợp lệ.")
     return parsed
+
+def verify_backup_sha256(backup_path: Path, expected_sha256: str) -> bool:
+    """Đối chiếu SHA-256 của tệp sao lưu SQLite với giá trị kỳ vọng."""
+    path = Path(backup_path)
+    if not path.exists() or not path.is_file():
+        raise FileNotFoundError(f"Không tìm thấy tệp sao lưu: {path}")
+
+    digest = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            digest.update(chunk)
+
+    actual_hex = digest.hexdigest().lower()
+    expected_hex = expected_sha256.strip().lower()
+    return hmac.compare_digest(actual_hex, expected_hex)
