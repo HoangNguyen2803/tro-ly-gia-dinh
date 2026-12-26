@@ -175,13 +175,18 @@
           <p class="hint">Mô phỏng luồng: Nhập mã khóa phiên -&gt; Python xác thực -&gt; Cho phép mã hóa/giải mã dữ liệu nhạy cảm.</p>
         </div>
         <div class="lock-actions">
-          <input type="password" id="vault-pin" placeholder="Nhập mã PIN mô phỏng (VD: 1234)">
+          <input type="password" id="vault-pin" placeholder="Nhập mã PIN mô phỏng (VD: 1234)" autocomplete="off">
           <button type="button" id="toggle-vault-btn" class="btn-primary">Mở khóa phiên</button>
         </div>
       </div>
 
       <div id="vault-content" class="card hidden">
         <h3>Nhật ký kiểm tra &amp; ghi chú bảo mật nội bộ</h3>
+
+        <div class="vault-toolbar">
+          <button type="button" id="change-vault-pin-btn" class="btn-secondary">Đổi PIN</button>
+        </div>
+
         <form id="security-form" class="form-grid">
           <input type="text" id="sec-title" placeholder="Hạng mục kiểm tra / Ghi chú bảo mật" required>
           <select id="sec-level">
@@ -192,6 +197,33 @@
           <button type="submit" class="btn-primary">Mã hóa &amp; Lưu mẫu</button>
         </form>
         <ul id="security-list" class="clean-list"></ul>
+      </div>
+
+      <div id="change-vault-pin-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="rotate-pin-title">
+        <div class="modal-card">
+          <div class="section-head">
+            <div>
+              <h3 id="rotate-pin-title">Đổi PIN bảo mật</h3>
+              <p class="hint">Xác thực PIN cũ trước khi xoay khóa cho mục Vault.</p>
+            </div>
+          </div>
+
+          <form id="change-vault-pin-form" class="form-grid">
+            <label for="vault-entry-id">ID mục Vault</label>
+            <input type="number" id="vault-entry-id" min="1" step="1" required>
+
+            <label for="vault-old-pin">PIN cũ</label>
+            <input type="password" id="vault-old-pin" autocomplete="off" required>
+
+            <label for="vault-new-pin">PIN mới</label>
+            <input type="password" id="vault-new-pin" autocomplete="off" minlength="4" required>
+
+            <div class="modal-actions">
+              <button type="submit" class="btn-primary">Xác nhận đổi PIN</button>
+              <button type="button" id="cancel-change-vault-pin-btn" class="btn-secondary">Hủy</button>
+            </div>
+          </form>
+        </div>
       </div>
     </section>
   </main>
