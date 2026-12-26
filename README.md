@@ -7,6 +7,8 @@
   <b style="color:#FFFFFF; font-family:cursive; font-size:17px; font-style:italic; letter-spacing:0.8px; text-shadow:1px 1px 2px #555;">Tác giả: Hoang</b>
 </p>
 
+![Tests](https://github.com/HoangNguyen2803/tro-ly-gia-dinh/actions/workflows/tests.yml/badge.svg)
+
 ## 1. Lý do ra đời & ý nghĩa dự án
 
 - **Lý do ra đời:** Trong sinh hoạt gia đình hằng ngày, các thông tin thiết yếu như phân công việc nhà, quản lý chi tiêu, thực đơn, sổ tay sức khỏe/lịch uống thuốc hay liên hệ khẩn cấp thường nằm rải rác trên nhiều ứng dụng nhắn tin hoặc ghi chú rời rạc. Mặt khác, khi có nhu cầu lưu trữ thông tin cá nhân hoặc mở rộng sang trợ lý bảo mật cá nhân, việc gửi dữ liệu lên máy chủ bên ngoài tiềm ẩn rủi ro về quyền riêng tư và phụ thuộc hạ tầng mạng.
@@ -123,3 +125,25 @@ Lưu ý: data/, backups/, exports/ và __pycache__/ được loại trừ qua .g
 - **Local API (127.0.0.1 only):** `python -m src.local_api`
 - **Unit tests:** `python -m unittest discover -s tests -v`
 - **Lifecycle & integrity CLI:** `vault-rotate-pin`, `vault-delete`, `verify-backup`
+
+## Quick Start (3 bước)
+
+1. Tải mã nguồn về máy:
+   ```bash
+   git clone [https://github.com/HoangNguyen2803/tro-ly-gia-dinh.git](https://github.com/HoangNguyen2803/tro-ly-gia-dinh.git)
+   cd tro-ly-gia-dinh
+   ```
+a. Chạy kiểm thử tự động (chỉ cần Python 3.10+, không cần pip install):
+```bash
+python -m unittest discover -s tests -v
+```
+b. Bật API cục bộ (127.0.0.1:8765) rồi mở index.html:
+```bash
+python -m src.local_api
+```
+> Nếu chưa bật local_api.py, index.html vẫn mở bình thường ở chế độ demo offline (không treo giao diện, không gửi dữ liệu ra ngoài).
+
+## Đổi PIN Vault (Bảo mật)
+- Mở tab Bảo mật cá nhân (Local SQL) -> mở khóa phiên -> bấm Đổi PIN.
+- Bắt buộc nhập đúng ID mục Vault, PIN cũ, PIN mới (tối thiểu 4 ký tự) và xác nhận OK ở hộp thoại cảnh báo trước khi gửi POST /api/vault/rotate-pin.
+- PIN cũ/mới không lưu vào localStorage, không ghi log, và bị xóa khỏi ô nhập ngay sau khi xử lý.
